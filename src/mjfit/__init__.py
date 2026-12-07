@@ -16,28 +16,29 @@ from ._config import bundled as _bundled
 from ._config import check_keys as _check_keys
 from ._config import load
 from ._gear import gear
+from ._gear_fixture import gear_fixture
 from ._peg import peg
 from ._sample import sample_peg, sample_pegs
 from ._scene import grid
 from ._thread import THREAD_FORMS, thread, thread_profile
 
 __version__ = '0.1.0'
-__all__ = ['peg', 'thread', 'gear', 'build', 'load', 'configs', 'sample_peg', 'sample_pegs',
+__all__ = ['peg', 'thread', 'gear', 'gear_fixture', 'build', 'load', 'configs', 'sample_peg', 'sample_pegs',
            'grid', 'shapes', 'thread_profile', 'THREAD_FORMS']
 
-GENERATORS = {'peg': peg, 'thread': thread, 'gear': gear}
+GENERATORS = {'peg': peg, 'thread': thread, 'gear': gear, 'gear_fixture': gear_fixture}
 
 
 def build(config, **overrides) -> str:
     """MJCF for a config: a bundled config's name, a YAML path, or a dict.
 
     A config maps a generator's keyword arguments to values, plus ``kind``
-    (``peg``, ``thread`` or ``gear``). Keyword ``overrides`` replace entries.
+    (``peg``, ``thread``, ``gear`` or ``gear_fixture``). Keyword ``overrides`` replace entries.
     """
     cfg = {**load(config), **overrides}
     kind = cfg.pop('kind', None)
     if kind not in GENERATORS:
-        raise ValueError(f"A config needs kind: peg, thread or gear (got {kind!r}).")
+        raise ValueError(f"A config needs kind: peg, thread, gear or gear_fixture (got {kind!r}).")
     fn = GENERATORS[kind]
     _check_keys(fn, cfg, f"{kind} config")
     return fn(**cfg)

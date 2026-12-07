@@ -28,6 +28,7 @@ from . import (
     build,
     configs,
     gear,
+    gear_fixture,
     grid,
     peg,
     sample_pegs,
@@ -46,7 +47,8 @@ def main(argv=None) -> None:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--version', action='version', version=f'mjfit {__version__}')
     sub = parser.add_subparsers(dest='command', required=True)
-    for name, fn in (('peg', peg), ('thread', thread), ('gear', gear)):
+    for name, fn in (('peg', peg), ('thread', thread), ('gear', gear),
+                     ('gear_fixture', gear_fixture)):
         p = sub.add_parser(name, help=_summary(fn), description=_summary(fn),
                            argument_default=argparse.SUPPRESS)
         p.add_argument('--config', help='bundled config name or YAML file to start from')
@@ -62,7 +64,7 @@ def main(argv=None) -> None:
             p.add_argument('--island', type=_outline, action='append', dest='islands',
                            metavar='OUTLINE', help='island outline (repeatable)')
         _add_parameters(p, fn, skip=set(OUTLINES) | {'islands', 'mesh_dir'})
-        _add_output(p)
+        _add_output(p, export_meshes=name != 'gear_fixture')
         p.set_defaults(fn=fn, kind=name)
 
     p = sub.add_parser('sample', help='random peg configs and their models',
@@ -215,10 +217,11 @@ def _add_parameters(parser, fn, skip) -> None:
             parser.add_argument(flag, type=_literal, metavar='VALUE', help=help_ + shown)
 
 
-def _add_output(parser) -> None:
+def _add_output(parser, export_meshes=True) -> None:
     parser.add_argument('-o', '--output', type=Path, help='MJCF file to write (default: stdout)')
-    parser.add_argument('--export-meshes', action='store_true',
-                        help='write meshes as OBJ files into <output>_meshes/ instead of inline')
+    if export_meshes:
+        parser.add_argument('--export-meshes', action='store_true',
+                            help='write meshes as OBJ files into <output>_meshes/ instead of inline')
     parser.add_argument('--view', action='store_true', help="open the result in MuJoCo's viewer")
 
 

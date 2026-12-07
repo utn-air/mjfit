@@ -17,7 +17,7 @@ CLASS = 'mjfit'                      # contact parameters for every part
 VISUAL = 'mjfit_visual'              # render-only geoms
 COLLISION = 'mjfit_collision'        # collision-only geoms, hidden by default
 
-_SECTIONS = ('compiler', 'option', 'default', 'asset', 'worldbody', 'actuator')
+_SECTIONS = ('compiler', 'option', 'size', 'default', 'asset', 'worldbody', 'contact', 'actuator')
 
 
 def num(x: float) -> str:
@@ -88,7 +88,7 @@ class Model:
 
     def to_xml(self) -> str:
         # <option> and <compiler> are single elements, not containers.
-        for tag in ('option', 'compiler'):
+        for tag in ('option', 'compiler', 'size'):
             if tag in self.sections:
                 wrapper = self.sections[tag]
                 index = list(self.root).index(wrapper)
